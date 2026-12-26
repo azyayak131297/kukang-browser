@@ -61,7 +61,7 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 3;
+    private static final int CURRENT_VERSION_CODE = 4;
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -689,7 +689,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.3");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.4");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(

@@ -11,31 +11,15 @@ BT="$TOOLS/android-sdk/build-tools/34.0.0"
 ANDROID_JAR="$TOOLS/android-sdk/platforms/android-34/android.jar"
 BUILD="$ROOT/build"
 DIST="$ROOT/dist"
-APK="$DIST/KukangBrowser-B860H-v0.3-tester.apk"
+APK="$DIST/KukangBrowser-B860H-v0.4-tester.apk"
 rm -rf "$BUILD"
 mkdir -p "$BUILD/classes" "$BUILD/dex" "$BUILD/res" "$DIST"
 
-python3 - <<'PY'
-from PIL import Image, ImageDraw
-import os
-root=os.path.expanduser('~/workspace/kukang-browser-b860h')
-for size,name in [(192,'ic_launcher.png')]:
-    im=Image.new('RGBA',(size,size),(11,16,32,255))
-    d=ImageDraw.Draw(im)
-    d.rounded_rectangle([8,8,size-8,size-8],radius=36,fill=(18,61,43,255),outline=(242,181,68,255),width=6)
-    # simple owl/browser mark
-    d.ellipse([48,42,88,92],fill=(255,255,255,255))
-    d.ellipse([104,42,144,92],fill=(255,255,255,255))
-    d.ellipse([62,58,76,76],fill=(11,16,32,255))
-    d.ellipse([118,58,132,76],fill=(11,16,32,255))
-    d.polygon([(88,92),(104,92),(96,112)],fill=(242,181,68,255))
-    d.rounded_rectangle([42,126,150,154],radius=14,fill=(23,29,51,255),outline=(123,240,174,255),width=4)
-    im.save(os.path.join(root,'res/drawable',name))
-PY
+# ikon launcher: res/drawable/ic_launcher.jpg (wajah kukang)
 
 "$BT/aapt2" compile --dir "$ROOT/res" -o "$BUILD/res.zip"
 "$BT/aapt2" link -I "$ANDROID_JAR" --manifest "$ROOT/AndroidManifest.xml" \
-  --min-sdk-version 23 --target-sdk-version 28 --version-code 3 --version-name 0.3-tester \
+  --min-sdk-version 23 --target-sdk-version 28 --version-code 4 --version-name 0.4-tester \
   -o "$BUILD/unsigned.apk" "$BUILD/res.zip"
 
 "$JAVAC" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$BUILD/classes" \

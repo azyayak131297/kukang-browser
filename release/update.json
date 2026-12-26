@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "0.3",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.3-tester.apk",
-  "sha256": "cb2ed29246fab447d4fb1010abe4c980b1337101b46fb9ec84027146e783fd86",
-  "notes": "Release pertama: visual IDLIX+KukangJawa, kepala kukang utuh, update otomatis GitHub Releases"
+  "versionCode": 4,
+  "versionName": "0.4",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.4-tester.apk",
+  "sha256": "8bb802684a81156a73ccd508b838b8ee6ad13a1d572551b20eec40befd7e2cec",
+  "notes": "Ikon launcher diganti wajah kukang Jawa"
 }
