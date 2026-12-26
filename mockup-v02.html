@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:linear-gradient(180deg,#050a12,#081426 55%,#0b0b16);color:#fff;min-height:100vh;overflow:hidden}
+.wrap{padding:10px}.bar{background:linear-gradient(90deg,#050a12,#0a1626,#10142a);padding:8px 10px 6px}
+.pill{border:1px solid rgba(0,168,255,.5);background:rgba(8,17,30,.95);border-radius:22px;padding:7px;display:flex;gap:7px;align-items:center}
+.btn{height:46px;min-width:46px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:15px;font-size:20px;display:flex;align-items:center;justify-content:center}
+.addr{flex:1;height:46px;border:1px solid rgba(255,255,255,.16);background:#0d1b2e;border-radius:16px;display:flex;align-items:center;padding:0 16px;color:#dcebf5;font-size:16px;white-space:nowrap;overflow:hidden}
+.go{height:46px;width:66px;border-radius:16px;background:#e50914;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.portrait .pill{flex-direction:column;align-items:stretch}.row{display:flex;gap:7px}.row .btn{flex:1}
+main{padding:16px 20px;text-align:center}.hero{position:relative;width:100%;height:300px;margin:0 auto;border:1px solid rgba(0,168,255,.7);border-radius:26px;overflow:hidden;background:#1c2a36}
+.hero img{width:100%;height:100%;object-fit:contain;background:#081426}.badge{position:absolute;left:14px;top:14px;background:#e50914;color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap}.scrim{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(3,8,16,.92))}.herotext{position:absolute;left:18px;right:18px;bottom:14px;text-align:left}.herotext h1{margin:0}.herotext p{margin:2px 0 0;color:#aad8ff}.section{text-align:left;color:#00a8ff;font-weight:800;margin:14px auto 8px;max-width:1120px}
+h1{font-size:32px;margin:14px 0 4px;text-shadow:0 2px 8px #000}.sub{color:#b9cde4;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:0 auto}.card{height:92px;border:1px solid rgba(255,255,255,.16);background:rgba(13,27,46,.95);border-radius:21px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px}.card.focus{border:2px solid #00a8ff;background:#12365e}.card small{color:#a9c6cf;font-size:13px}.help{color:#96b2cd;font-size:14px;margin-top:14px}
+.status{position:fixed;left:0;right:0;bottom:0;background:#050a12;color:#b9dcf0;padding:8px 14px;font-size:14px}
+body.tv main{padding-top:12px}body.tv .hero{height:252px;width:640px}body.tv .cards{grid-template-columns:repeat(4,1fr);max-width:1120px}body.tv h1{font-size:34px}
+</style></head><body><div class="bar"><div class="pill" id="pill"></div></div>
+<main><div class="hero"><img id="mascot" src="res/drawable-nodpi/kukang_portrait.jpg"><div class="scrim"></div><div class="badge">▶ KUKANGJAWA</div><div class="herotext"><h1>Kukang Browser</h1><p>Streaming ringan B860H · Android 6 · AdBlock aktif</p></div></div><div class="section">▸ PILIHAN CEPAT</div>
+<div class="cards">
+<div class="card focus"><span>🎬</span><b>Kukang Jawa</b><small>kukangjawa.vercel.app</small></div>
+<div class="card"><span>▶</span><b>YouTube TV</b><small>youtube.com/tv</small></div>
+<div class="card"><span>🔎</span><b>Google</b><small>google.com</small></div>
+<div class="card"><span>🌐</span><b>Wikipedia</b><small>id.wikipedia.org</small></div></div>
+<div class="help">D-pad: gerakkan kursor · OK: klik · Back: kembali · Menu: AdBlock / TV-Desktop / cache</div></main>
+<div class="status">🛡 AdBlock ON · 0 diblokir · TV · Beranda</div>
+<script>
+const tv=new URLSearchParams(location.search).has('tv');document.body.className=tv?'tv':'portrait';if(tv)document.getElementById('mascot').src='res/drawable-nodpi/kukang_landscape.jpg';
+const pill=document.getElementById('pill');
+if(tv){pill.innerHTML='<div class="btn">‹</div><div class="btn">›</div><div class="btn">↻</div><div class="addr">🔒 Ketik alamat atau pencarian…</div><div class="go">GO</div><div class="btn">⌂</div><div class="btn">☰</div>'}
+else{pill.innerHTML='<div class="row"><div class="addr">🔒 Ketik alamat atau pencarian…</div><div class="go">GO</div></div><div class="row"><div class="btn">‹</div><div class="btn">›</div><div class="btn">↻</div><div class="btn">⌂</div><div class="btn">☰</div></div>'}
+</script></body></html>

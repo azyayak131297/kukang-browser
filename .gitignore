@@ -1,0 +1,7 @@
+build/
+dist/
+debug.keystore
+checkpoint-*/
+assets/
+mockup*.png
+*.apk
