@@ -64,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 19;
-    private static final String CURRENT_VERSION_NAME = "0.19";
+    private static final int CURRENT_VERSION_CODE = 20;
+    private static final String CURRENT_VERSION_NAME = "0.20";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
     private TextView cursor;
     private ProgressBar progress;
     private LinearLayout homePanel;
+    private android.widget.ScrollView homeScroll;
     private FrameLayout root;
     private View customView;
     private WebChromeClient.CustomViewCallback customCallback;
@@ -282,7 +283,7 @@ public class MainActivity extends Activity {
         GradientDrawable homeBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.rgb(5, 10, 18), Color.rgb(8, 20, 38), Color.rgb(11, 11, 22)});
         homePanel.setBackground(homeBg);
-        android.widget.ScrollView homeScroll = new android.widget.ScrollView(this);
+        homeScroll = new android.widget.ScrollView(this);
         homeScroll.setFillViewport(true);
         homeScroll.addView(homePanel, new android.widget.ScrollView.LayoutParams(-1, -2));
         stage.addView(homeScroll, new FrameLayout.LayoutParams(-1, -1));
@@ -741,6 +742,7 @@ public class MainActivity extends Activity {
     }
 
     private void showHome() {
+        if (homeScroll != null) homeScroll.setVisibility(View.VISIBLE);
         homePanel.setVisibility(View.VISIBLE);
         web.setVisibility(View.INVISIBLE);
         cursor.setVisibility(View.GONE);
@@ -750,6 +752,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadUrl(String url) {
+        if (homeScroll != null) homeScroll.setVisibility(View.GONE);
         homePanel.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
         address.setText(url);
@@ -874,7 +877,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.19");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.20");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(

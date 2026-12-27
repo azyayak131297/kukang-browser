@@ -11,7 +11,7 @@ BT="$TOOLS/android-sdk/build-tools/34.0.0"
 ANDROID_JAR="$TOOLS/android-sdk/platforms/android-34/android.jar"
 BUILD="$ROOT/build"
 DIST="$ROOT/dist"
-APK="$DIST/KukangBrowser-B860H-v0.19-tester.apk"
+APK="$DIST/KukangBrowser-B860H-v0.20-tester.apk"
 rm -rf "$BUILD"
 mkdir -p "$BUILD/classes" "$BUILD/dex" "$BUILD/res" "$DIST"
 
@@ -19,7 +19,7 @@ mkdir -p "$BUILD/classes" "$BUILD/dex" "$BUILD/res" "$DIST"
 
 "$BT/aapt2" compile --dir "$ROOT/res" -o "$BUILD/res.zip"
 "$BT/aapt2" link -I "$ANDROID_JAR" --manifest "$ROOT/AndroidManifest.xml" \
-  --min-sdk-version 23 --target-sdk-version 28 --version-code 19 --version-name 0.19-tester \
+  --min-sdk-version 23 --target-sdk-version 28 --version-code 20 --version-name 0.20-tester \
   -o "$BUILD/unsigned.apk" "$BUILD/res.zip"
 
 "$JAVAC" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$BUILD/classes" \
