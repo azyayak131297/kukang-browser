@@ -64,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 17;
-    private static final String CURRENT_VERSION_NAME = "0.17";
+    private static final int CURRENT_VERSION_CODE = 18;
+    private static final String CURRENT_VERSION_NAME = "0.18";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -610,8 +610,14 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 if (url != null) address.setText(url);
                 updateStatus("Selesai");
-                if (adBlock) injectCosmeticBlock(view);
-                injectStreamingFix(view);
+                String lowerUrl = url == null ? "" : url.toLowerCase(Locale.US);
+                boolean dood = lowerUrl.contains("playmogo") || lowerUrl.contains("dood");
+                if (!dood) {
+                    if (adBlock) injectCosmeticBlock(view);
+                    injectStreamingFix(view);
+                } else {
+                    updateStatus("DoodStream mode aman");
+                }
             }
 
             @Override
@@ -865,7 +871,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.17");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.18");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
