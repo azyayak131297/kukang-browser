@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "0.25",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.25-tester.apk",
-  "sha256": "7e69a5115d76b51051436aeb961fd8e6cc7da20c08b124cb0f079c80e8d6c572",
-  "notes": "Tampilkan catatan crash saat aplikasi dibuka lagi"
+  "versionCode": 26,
+  "versionName": "0.26",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.26-tester.apk",
+  "sha256": "81aec0ba7c4b4f7a61c1f0dae48ccae2c1ed6d322144efbf43884d3f08373be9",
+  "notes": "Video streaming dibuka di player luar, bukan WebView"
 }
