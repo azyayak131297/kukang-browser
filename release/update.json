@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "0.13",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.13-tester.apk",
-  "sha256": "5a487f22f80e5b56bf2365f1a50cb213bf50542785a3d440ff025a7c36423b77",
-  "notes": "Perbaikan updater: unduhan dikelola aplikasi sendiri dengan persen, file selalu di lokasi yang sama, dialog install"
+  "versionCode": 14,
+  "versionName": "0.14",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.14-tester.apk",
+  "sha256": "720fda276d395793c3e3660289e9635a447f06a6407b0fdad4cc2f473c3b304e",
+  "notes": "Homepage diganti Badak Jawa: badge, judul, tombol Buka Launcher, kartu pertama launcher, teks tidak terpotong"
 }
