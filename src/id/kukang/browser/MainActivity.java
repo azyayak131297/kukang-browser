@@ -64,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 26;
-    private static final String CURRENT_VERSION_NAME = "0.26";
+    private static final int CURRENT_VERSION_CODE = 27;
+    private static final String CURRENT_VERSION_NAME = "0.27";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -760,6 +760,16 @@ public class MainActivity extends Activity {
     }
 
     private void loadUrl(String url) {
+        if (url != null && (url.contains("kukangjawa") || url.contains("ztr99max"))) {
+            try { android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                i.setPackage("com.android.chrome"); startActivity(i); }
+            catch (Exception e) {
+                try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
+                catch (Exception e2) { toast("Chrome tidak ditemukan"); }
+            }
+            toast("Kukang Jawa dibuka di Chrome. Aktifkan DNS anti-iklan: dns.adguard-dns.com");
+            return;
+        }
         if (homeScroll != null) homeScroll.setVisibility(View.GONE);
         homePanel.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
@@ -886,7 +896,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.26");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.27");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(

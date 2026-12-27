@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "0.26",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.26-tester.apk",
-  "sha256": "81aec0ba7c4b4f7a61c1f0dae48ccae2c1ed6d322144efbf43884d3f08373be9",
-  "notes": "Video streaming dibuka di player luar, bukan WebView"
+  "versionCode": 27,
+  "versionName": "0.27",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.27-tester.apk",
+  "sha256": "6c671c94f5ca2964f4debb7fd13712d4df537661de0ce1a683d87f8eab8ead0d",
+  "notes": "Kukang Jawa dibuka di Chrome + panduan DNS anti-iklan"
 }
