@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "0.18",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.18-tester.apk",
-  "sha256": "f484b7998fc36eb11d33ba62d348d8eb1583f5e141dd2bcc6a7bb8ca43849a49",
-  "notes": "Mode aman DoodStream: tanpa injeksi script ke player DoodStream agar tidak crash"
+  "versionCode": 19,
+  "versionName": "0.19",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.19-tester.apk",
+  "sha256": "bc70dc43b7010ed1e3d3548bf689aa597de6f97ac33028c9668863256a52746a",
+  "notes": "Mode streaming ringan Kukang Jawa: video latar dan animasi dimatikan agar tidak crash"
 }
