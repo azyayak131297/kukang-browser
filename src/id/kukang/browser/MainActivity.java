@@ -64,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 15;
-    private static final String CURRENT_VERSION_NAME = "0.15";
+    private static final int CURRENT_VERSION_CODE = 16;
+    private static final String CURRENT_VERSION_NAME = "0.16";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -282,13 +282,16 @@ public class MainActivity extends Activity {
         GradientDrawable homeBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.rgb(5, 10, 18), Color.rgb(8, 20, 38), Color.rgb(11, 11, 22)});
         homePanel.setBackground(homeBg);
-        stage.addView(homePanel, new FrameLayout.LayoutParams(-1, -1));
+        android.widget.ScrollView homeScroll = new android.widget.ScrollView(this);
+        homeScroll.setFillViewport(true);
+        homeScroll.addView(homePanel, new android.widget.ScrollView.LayoutParams(-1, -2));
+        stage.addView(homeScroll, new FrameLayout.LayoutParams(-1, -1));
 
         FrameLayout hero = new FrameLayout(this);
         hero.setBackground(rounded(Color.rgb(13, 27, 46), 24, Color.argb(170, 0, 168, 255), 1));
         hero.setPadding(dp(3), dp(3), dp(3), dp(3));
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
-                -1, portrait ? dp(252) : dp(252));
+                -1, portrait ? dp(210) : dp(220));
         heroLp.gravity = Gravity.CENTER_HORIZONTAL;
         homePanel.addView(hero, heroLp);
         ImageView mascot = new ImageView(this);
@@ -370,32 +373,30 @@ public class MainActivity extends Activity {
         addSearchButton(searchRow, "YouTube", homeSearch, true);
 
         TextView section = new TextView(this);
-        section.setText("Pilihan cepat");
+        section.setText("Project kamu");
         section.setTextColor(Color.rgb(0, 168, 255));
         section.setTextSize(14);
         section.setPadding(dp(4), dp(12), 0, dp(4));
         homePanel.addView(section, new LinearLayout.LayoutParams(-1, dp(36)));
 
-        if (portrait) {
-            LinearLayout row1 = new LinearLayout(this);
-            row1.setOrientation(LinearLayout.HORIZONTAL);
-            homePanel.addView(row1, new LinearLayout.LayoutParams(-1, dp(88)));
-            addBookmark(row1, "\uD83E\uDD8F\nBadak Jawa\nLauncher semua project", "https://str99max-hub.vercel.app");
-            addBookmark(row1, "\u25b6\nYouTube TV\nyoutube.com/tv", "https://www.youtube.com/tv");
-            LinearLayout row2 = new LinearLayout(this);
-            row2.setOrientation(LinearLayout.HORIZONTAL);
-            homePanel.addView(row2, new LinearLayout.LayoutParams(-1, dp(88)));
-            addBookmark(row2, "\uD83D\uDD0E\nGoogle\ngoogle.com", "https://www.google.com");
-            addBookmark(row2, "\uD83C\uDF10\nWikipedia\nid.wikipedia.org", "https://id.wikipedia.org");
-        } else {
+        String[][] projects = new String[][]{
+                {"\uD83C\uDFAC\nKukang Jawa\nFilm & Series", "https://kukangjawa.vercel.app"},
+                {"\uD83D\uDCC8\nLutung Jawa\nTrading Desk", "https://trading-desk-xau-btcusd.vercel.app"},
+                {"\uD83D\uDDA5\nLanHub\nJaringan kantor", "http://satrio:5174"},
+                {"\uD83D\uDC31\nMochi\nAnimasi desktop", "https://mochi-desktop-animasi.vercel.app"},
+                {"\u25b6\nYouTube TV\nyoutube.com/tv", "https://www.youtube.com/tv"},
+                {"\uD83D\uDD0E\nGoogle\ngoogle.com", "https://www.google.com"},
+                {"\uD83E\uDD8F\nBadak Jawa Web\nLauncher online", "https://str99max-hub.vercel.app"},
+                {"\uD83C\uDF10\nWikipedia\nid.wikipedia.org", "https://id.wikipedia.org"}
+        };
+        int perRow = portrait ? 2 : 4;
+        for (int i = 0; i < projects.length; i += perRow) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER);
-            homePanel.addView(row, new LinearLayout.LayoutParams(-1, dp(104)));
-            addBookmark(row, "\uD83E\uDD8F\nBadak Jawa\nLauncher semua project", "https://str99max-hub.vercel.app");
-            addBookmark(row, "\u25b6\nYouTube TV\nyoutube.com/tv", "https://www.youtube.com/tv");
-            addBookmark(row, "\uD83D\uDD0E\nGoogle\ngoogle.com", "https://www.google.com");
-            addBookmark(row, "\uD83C\uDF10\nWikipedia\nid.wikipedia.org", "https://id.wikipedia.org");
+            homePanel.addView(row, new LinearLayout.LayoutParams(-1, dp(92)));
+            for (int k = i; k < Math.min(i + perRow, projects.length); k++) {
+                addBookmark(row, projects[k][0], projects[k][1]);
+            }
         }
 
         TextView help = new TextView(this);
@@ -853,7 +854,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.15");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.16");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(

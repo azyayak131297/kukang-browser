@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "0.15",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.15-tester.apk",
-  "sha256": "22da5152de7d57f3ef8fcf170618057fb9cd7cdc5e173172bea5ac7ff23947f8",
-  "notes": "File update sekarang disimpan di folder Download umum: Download/KukangBrowser-update.apk"
+  "versionCode": 16,
+  "versionName": "0.16",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.16-tester.apk",
+  "sha256": "0709f2b7ec1d18187da6a694e4d1348c45a098936da059d8a7f38a63e8c1f101",
+  "notes": "Tampilan awal langsung launcher Badak Jawa native: kartu project Kukang, Lutung, LanHub, Mochi, YouTube TV, Google"
 }
