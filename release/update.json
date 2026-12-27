@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "0.20",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.20-tester.apk",
-  "sha256": "84d963e175b44970b954248b8aca73c446bc4aba77a1ecc5ea98eac79a074362",
-  "notes": "Perbaikan klik kartu launcher: lapisan scroll homepage disembunyikan saat membuka situs"
+  "versionCode": 21,
+  "versionName": "0.21",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.21-tester.apk",
+  "sha256": "31b0a726899a2aa9b6aa031af686507a73c3ecaca77de3e1325afb7c720f8c8b",
+  "notes": "Perbaikan klik web: WebView selalu di depan, injeksi animasi Kukang dihapus"
 }
