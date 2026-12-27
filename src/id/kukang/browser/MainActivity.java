@@ -64,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 11;
-    private static final String CURRENT_VERSION_NAME = "0.11";
+    private static final int CURRENT_VERSION_CODE = 12;
+    private static final String CURRENT_VERSION_NAME = "0.12";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -288,7 +288,7 @@ public class MainActivity extends Activity {
         hero.setBackground(rounded(Color.rgb(13, 27, 46), 24, Color.argb(170, 0, 168, 255), 1));
         hero.setPadding(dp(3), dp(3), dp(3), dp(3));
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
-                portrait ? -1 : dp(640), portrait ? dp(300) : dp(252));
+                -1, portrait ? dp(252) : dp(252));
         heroLp.gravity = Gravity.CENTER_HORIZONTAL;
         homePanel.addView(hero, heroLp);
         ImageView mascot = new ImageView(this);
@@ -321,21 +321,56 @@ public class MainActivity extends Activity {
         hero.addView(heroText, heroTextLp);
 
         TextView title = new TextView(this);
-        title.setText("Kukang Browser");
+        title.setText("Ruang film di STB kamu");
         title.setTextColor(Color.WHITE);
         title.setTextSize(portrait ? 31 : 34);
         title.setShadowLayer(8, 0, 2, Color.BLACK);
         heroText.addView(title, new LinearLayout.LayoutParams(-1, dp(44)));
 
         TextView sub = new TextView(this);
-        sub.setText("Streaming ringan B860H \u00b7 Android 6 \u00b7 AdBlock aktif");
+        sub.setText("Streaming Kukang Jawa, YouTube TV, dan web ringan dengan AdBlock untuk B860H.");
         sub.setTextColor(Color.rgb(170, 216, 255));
         sub.setTextSize(15);
         sub.setShadowLayer(6, 0, 1, Color.BLACK);
         heroText.addView(sub, new LinearLayout.LayoutParams(-1, dp(26)));
 
+        LinearLayout cta = new LinearLayout(this);
+        cta.setOrientation(LinearLayout.HORIZONTAL);
+        cta.setPadding(0, dp(10), 0, 0);
+        heroText.addView(cta, new LinearLayout.LayoutParams(-1, dp(48)));
+        addHomeButton(cta, "\u25b6 Tonton sekarang", "https://kukangjawa.vercel.app", true);
+        addHomeButton(cta, "Badak Jawa Launcher", "https://str99max-hub.vercel.app", false);
+
+        LinearLayout chips = new LinearLayout(this);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+        chips.setPadding(0, dp(12), 0, 0);
+        homePanel.addView(chips, new LinearLayout.LayoutParams(-1, dp(44)));
+        addChip(chips, "Semua", null, true);
+        addChip(chips, "Film", "https://kukangjawa.vercel.app", false);
+        addChip(chips, "Series", "https://kukangjawa.vercel.app", false);
+        addChip(chips, "Anime", "https://kukangjawa.vercel.app", false);
+        addChip(chips, "Live TV", "https://www.youtube.com/tv", false);
+
+        LinearLayout searchRow = new LinearLayout(this);
+        searchRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchRow.setPadding(dp(6), dp(4), dp(6), dp(4));
+        searchRow.setBackground(rounded(Color.rgb(13, 27, 46), 999, Color.rgb(36, 64, 95), 1));
+        homePanel.addView(searchRow, new LinearLayout.LayoutParams(-1, dp(56)));
+        final EditText homeSearch = new EditText(this);
+        homeSearch.setHint("Cari di Google atau YouTube\u2026");
+        homeSearch.setHintTextColor(Color.rgb(140, 165, 190));
+        homeSearch.setTextColor(Color.WHITE);
+        homeSearch.setTextSize(16);
+        homeSearch.setSingleLine(true);
+        homeSearch.setBackgroundColor(Color.TRANSPARENT);
+        homeSearch.setPadding(dp(14), 0, dp(8), 0);
+        searchRow.addView(homeSearch, new LinearLayout.LayoutParams(0, -1, 1f));
+        addSearchButton(searchRow, "Google", homeSearch, false);
+        addSearchButton(searchRow, "YouTube", homeSearch, true);
+
         TextView section = new TextView(this);
-        section.setText("\u25aa PILIHAN CEPAT");
+        section.setText("Pilihan cepat");
         section.setTextColor(Color.rgb(0, 168, 255));
         section.setTextSize(14);
         section.setPadding(dp(4), dp(12), 0, dp(4));
@@ -344,12 +379,12 @@ public class MainActivity extends Activity {
         if (portrait) {
             LinearLayout row1 = new LinearLayout(this);
             row1.setOrientation(LinearLayout.HORIZONTAL);
-            homePanel.addView(row1, new LinearLayout.LayoutParams(-1, dp(96)));
+            homePanel.addView(row1, new LinearLayout.LayoutParams(-1, dp(88)));
             addBookmark(row1, "\uD83C\uDFAC\nKukang Jawa\nkukangjawa.vercel.app", "https://kukangjawa.vercel.app");
             addBookmark(row1, "\u25b6\nYouTube TV\nyoutube.com/tv", "https://www.youtube.com/tv");
             LinearLayout row2 = new LinearLayout(this);
             row2.setOrientation(LinearLayout.HORIZONTAL);
-            homePanel.addView(row2, new LinearLayout.LayoutParams(-1, dp(96)));
+            homePanel.addView(row2, new LinearLayout.LayoutParams(-1, dp(88)));
             addBookmark(row2, "\uD83D\uDD0E\nGoogle\ngoogle.com", "https://www.google.com");
             addBookmark(row2, "\uD83C\uDF10\nWikipedia\nid.wikipedia.org", "https://id.wikipedia.org");
         } else {
@@ -364,7 +399,7 @@ public class MainActivity extends Activity {
         }
 
         TextView help = new TextView(this);
-        help.setText("D-pad: gerakkan kursor \u00b7 OK: klik \u00b7 Back: kembali \u00b7 Menu: AdBlock / TV-Desktop / cache");
+        help.setText("D-pad: pilih \u00b7 OK: buka \u00b7 Back: kembali \u00b7 Menu: AdBlock / Mode / update");
         help.setTextColor(Color.rgb(150, 178, 205));
         help.setTextSize(13);
         help.setGravity(Gravity.CENTER);
@@ -413,6 +448,71 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         updateStatus("Siap");
+    }
+
+    private void addHomeButton(LinearLayout row, String text, final String url, boolean primary) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(primary ? Color.BLACK : Color.WHITE);
+        b.setTextSize(15);
+        b.setAllCaps(false);
+        b.setFocusable(true);
+        b.setBackground(focusBg(primary ? Color.WHITE : Color.argb(70, 255, 255, 255), Color.rgb(0, 168, 255), 14));
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { loadUrl(url); }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
+        lp.setMargins(dp(4), 0, dp(4), 0);
+        row.addView(b, lp);
+    }
+
+    private void addChip(LinearLayout row, String text, final String url, boolean active) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(active ? Color.rgb(0, 24, 42) : Color.rgb(199, 215, 232));
+        b.setTextSize(13);
+        b.setAllCaps(false);
+        b.setFocusable(true);
+        b.setMinWidth(0);
+        b.setBackground(focusBg(active ? Color.rgb(0, 168, 255) : Color.rgb(13, 27, 46), Color.rgb(0, 168, 255), 999));
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (url == null) showHome(); else loadUrl(url);
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        lp.setMargins(dp(3), 0, dp(3), 0);
+        row.addView(b, lp);
+    }
+
+    private void addSearchButton(LinearLayout row, String text, final EditText input, final boolean youtube) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(14);
+        b.setAllCaps(false);
+        b.setFocusable(true);
+        b.setBackground(focusBg(youtube ? Color.rgb(229, 9, 20) : Color.rgb(0, 120, 215), Color.rgb(0, 168, 255), 999));
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String q = input.getText().toString().trim();
+                try {
+                    String encoded = java.net.URLEncoder.encode(q, "UTF-8");
+                    if (q.length() == 0) {
+                        loadUrl(youtube ? "https://www.youtube.com/tv" : "https://www.google.com");
+                    } else if (youtube) {
+                        loadUrl("https://www.youtube.com/results?search_query=" + encoded);
+                    } else {
+                        loadUrl("https://www.google.com/search?q=" + encoded);
+                    }
+                } catch (Exception e) {
+                    loadUrl(youtube ? "https://www.youtube.com/tv" : "https://www.google.com");
+                }
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(104), dp(44));
+        lp.setMargins(dp(3), 0, dp(3), 0);
+        row.addView(b, lp);
     }
 
     private void addBookmark(LinearLayout row, String label, final String url) {
@@ -753,7 +853,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.11");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.12");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(

@@ -1,7 +1,7 @@
 {
-  "versionCode": 11,
-  "versionName": "0.11",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.11-tester.apk",
-  "sha256": "baa9e603f409331305dbb4bc010da5b5a9a8aa5fc0ae8a8ef2b31c59e65cd71a",
-  "notes": "Dukungan streaming Vercel/KukangJawa: protected-media, mixed-content stream, whitelist AdBlock untuk video, playsinline"
+  "versionCode": 12,
+  "versionName": "0.12",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.12-tester.apk",
+  "sha256": "0ebd4e1d4c8cf58de52e2d1229bc0b07d0b63aa7ee73e2636430181d5ede8d8b",
+  "notes": "Homepage baru ala mockup: hero ruang film, Tonton sekarang, Badak Jawa Launcher, chip kategori, pencarian Google/YouTube"
 }
