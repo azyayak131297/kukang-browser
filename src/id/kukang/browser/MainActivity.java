@@ -27,6 +27,8 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.Gravity;
@@ -61,7 +63,7 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 5;
+    private static final int CURRENT_VERSION_CODE = 7;
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -110,6 +112,10 @@ public class MainActivity extends Activity {
     private long pendingDownloadId = -1;
     private String pendingSha256 = "";
     private BroadcastReceiver updateReceiver;
+    private final Handler cursorHandler = new Handler(Looper.getMainLooper());
+    private final Runnable hideCursorRunnable = new Runnable() {
+        public void run() { cursor.setVisibility(View.GONE); }
+    };
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -616,7 +622,7 @@ public class MainActivity extends Activity {
             customCallback.onCustomViewHidden();
             customCallback = null;
         }
-        if (cursorMode && homePanel.getVisibility() != View.VISIBLE) cursor.setVisibility(View.VISIBLE);
+        cursor.setVisibility(View.GONE);
     }
 
     private void showMenu() {
@@ -648,8 +654,8 @@ public class MainActivity extends Activity {
                         } else if (which == 2) {
                             cursorMode = !cursorMode;
                             prefs.edit().putBoolean("cursor", cursorMode).apply();
-                            cursor.setVisibility(cursorMode && homePanel.getVisibility() != View.VISIBLE
-                                    ? View.VISIBLE : View.GONE);
+                            if (cursorMode && homePanel.getVisibility() != View.VISIBLE) showCursorBriefly();
+                            else cursor.setVisibility(View.GONE);
                             toast("Kursor remote " + (cursorMode ? "ON" : "OFF"));
                         } else if (which == 3) {
                             web.clearCache(true);
@@ -689,7 +695,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.5");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.7");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
@@ -842,25 +848,35 @@ public class MainActivity extends Activity {
             public void run() {
                 cursorX = root.getWidth() / 2f;
                 cursorY = root.getHeight() / 2f;
-                moveCursor(0, 0);
-                if (cursorMode) cursor.setVisibility(View.VISIBLE);
+                moveCursor(0, 0, false);
             }
         });
     }
 
+    private void showCursorBriefly() {
+        cursor.setVisibility(View.VISIBLE);
+        cursorHandler.removeCallbacks(hideCursorRunnable);
+        cursorHandler.postDelayed(hideCursorRunnable, 4000);
+    }
+
     private void moveCursor(float dx, float dy) {
+        moveCursor(dx, dy, true);
+    }
+
+    private void moveCursor(float dx, float dy, boolean show) {
         int w = Math.max(root.getWidth(), 320);
         int h = Math.max(root.getHeight(), 240);
         cursorX = Math.max(0, Math.min(w - dp(20), cursorX + dx));
         cursorY = Math.max(dp(66), Math.min(h - dp(20), cursorY + dy));
         cursor.setX(cursorX);
         cursor.setY(cursorY);
-        if (cursorMode && homePanel.getVisibility() != View.VISIBLE && customView == null) {
-            cursor.setVisibility(View.VISIBLE);
+        if (show && cursorMode && homePanel.getVisibility() != View.VISIBLE && customView == null) {
+            showCursorBriefly();
         }
     }
 
     private void clickCursor() {
+        showCursorBriefly();
         float x = cursorX;
         float y = cursorY - dp(getResources().getDisplayMetrics().widthPixels < getResources().getDisplayMetrics().heightPixels ? 112 : 66);
         long now = SystemClock.uptimeMillis();
@@ -870,6 +886,15 @@ public class MainActivity extends Activity {
         web.dispatchTouchEvent(up);
         down.recycle();
         up.recycle();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            cursorHandler.removeCallbacks(hideCursorRunnable);
+            cursor.setVisibility(View.GONE);
+        }
+        return super.dispatchTouchEvent(event);
     }
 
     @Override
