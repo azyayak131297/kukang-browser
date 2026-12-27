@@ -40,6 +40,7 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.SslErrorHandler;
+import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -63,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 10;
-    private static final String CURRENT_VERSION_NAME = "0.10";
+    private static final int CURRENT_VERSION_CODE = 11;
+    private static final String CURRENT_VERSION_NAME = "0.11";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -457,8 +458,12 @@ public class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setAllowFileAccessFromFileURLs(false);
         if (Build.VERSION.SDK_INT >= 21) {
-            s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         }
         CookieManager.getInstance().setAcceptCookie(true);
@@ -505,6 +510,7 @@ public class MainActivity extends Activity {
                 if (url != null) address.setText(url);
                 updateStatus("Selesai");
                 if (adBlock) injectCosmeticBlock(view);
+                injectStreamingFix(view);
             }
 
             @Override
@@ -525,6 +531,17 @@ public class MainActivity extends Activity {
             public void onProgressChanged(WebView view, int newProgress) {
                 progress.setProgress(newProgress);
                 progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                // Izinkan protected-media (DRM/streaming) dari situs yang dibuka.
+                request.grant(request.getResources());
+            }
+
+            @Override
+            public android.graphics.Bitmap getDefaultVideoPoster() {
+                return android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888);
             }
 
             @Override
@@ -563,7 +580,16 @@ public class MainActivity extends Activity {
         });
     }
 
+    private boolean isStreamingUrl(String url) {
+        String lower = url.toLowerCase(Locale.US);
+        return lower.contains("googlevideo.com") || lower.contains("youtube.com") ||
+                lower.contains("youtube-nocookie.com") || lower.contains("drive.google.com") ||
+                lower.contains("dood") || lower.contains(".m3u8") || lower.contains(".mpd") ||
+                lower.contains(".mp4") || lower.contains(".webm") || lower.contains(".ts?");
+    }
+
     private boolean isAdUrl(String url) {
+        if (isStreamingUrl(url)) return false;
         try {
             String host = Uri.parse(url).getHost();
             if (host == null) return false;
@@ -578,6 +604,14 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private void injectStreamingFix(WebView view) {
+        String js = "javascript:(function(){try{var fix=function(){var vs=document.querySelectorAll('video');" +
+                "for(var i=0;i<vs.length;i++){vs[i].setAttribute('playsinline','');" +
+                "vs[i].setAttribute('webkit-playsinline','');if(!vs[i].getAttribute('preload'))vs[i].setAttribute('preload','metadata');}};" +
+                "fix();setInterval(fix,2000);}catch(e){}})()";
+        view.loadUrl(js);
     }
 
     private void injectCosmeticBlock(WebView view) {
@@ -719,7 +753,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.10");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.11");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
