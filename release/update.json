@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "0.24",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.24-tester.apk",
-  "sha256": "10626f2179b911bd2692dd4157ffb36d27011c098e34b0560c19bcc63b3f15cb",
-  "notes": "Target Android modern + pencatat crash"
+  "versionCode": 25,
+  "versionName": "0.25",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.25-tester.apk",
+  "sha256": "7e69a5115d76b51051436aeb961fd8e6cc7da20c08b124cb0f079c80e8d6c572",
+  "notes": "Tampilkan catatan crash saat aplikasi dibuka lagi"
 }
