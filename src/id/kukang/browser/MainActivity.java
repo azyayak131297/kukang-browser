@@ -63,8 +63,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 8;
-    private static final String CURRENT_VERSION_NAME = "0.8";
+    private static final int CURRENT_VERSION_CODE = 9;
+    private static final String CURRENT_VERSION_NAME = "0.9";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -111,6 +111,7 @@ public class MainActivity extends Activity {
     private float cursorX = 480f;
     private float cursorY = 300f;
     private long pendingDownloadId = -1;
+    private long promptedDownloadId = -1;
     private String pendingSha256 = "";
     private BroadcastReceiver updateReceiver;
     private final Handler cursorHandler = new Handler(Looper.getMainLooper());
@@ -162,6 +163,8 @@ public class MainActivity extends Activity {
         adBlock = prefs.getBoolean("adblock", true);
         desktopUa = prefs.getBoolean("desktop_ua", false);
         cursorMode = prefs.getBoolean("cursor", true);
+        pendingDownloadId = prefs.getLong("pending_download_id", -1);
+        pendingSha256 = prefs.getString("pending_sha256", "");
         buildUi();
         showHome();
         if (prefs.getBoolean("auto_update", true)) checkForUpdate(false);
@@ -633,6 +636,7 @@ public class MainActivity extends Activity {
                 "Kursor remote: " + (cursorMode ? "ON" : "OFF"),
                 "Hapus cache & cookie",
                 "Cek update sekarang (versi " + CURRENT_VERSION_NAME + ")",
+                "Download / install update",
                 "Update otomatis: " + (prefs.getBoolean("auto_update", true) ? "ON" : "OFF"),
                 "Beranda",
                 "Tentang / batas Android 6"
@@ -668,10 +672,12 @@ public class MainActivity extends Activity {
                         } else if (which == 4) {
                             checkForUpdate(true);
                         } else if (which == 5) {
+                            showDownloadManager();
+                        } else if (which == 6) {
                             boolean next = !prefs.getBoolean("auto_update", true);
                             prefs.edit().putBoolean("auto_update", next).apply();
                             toast("Update otomatis " + (next ? "ON" : "OFF"));
-                        } else if (which == 6) {
+                        } else if (which == 7) {
                             showHome();
                         } else {
                             new AlertDialog.Builder(MainActivity.this)
@@ -696,7 +702,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.8");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.9");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
@@ -775,6 +781,9 @@ public class MainActivity extends Activity {
                         new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
             }
             pendingDownloadId = dm.enqueue(request);
+            promptedDownloadId = -1;
+            prefs.edit().putLong("pending_download_id", pendingDownloadId)
+                    .putString("pending_sha256", pendingSha256).apply();
             toast("Update mulai diunduh");
             updateStatus("Mengunduh update…");
         } catch (Exception e) {
@@ -812,14 +821,11 @@ public class MainActivity extends Activity {
                     final Uri apkUri = dm.getUriForDownloadedFile(downloadId);
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            toast("Update terunduh & terverifikasi");
                             updateStatus("Update siap diinstall");
-                            Intent install = new Intent(Intent.ACTION_VIEW);
-                            install.setDataAndType(apkUri,
-                                    "application/vnd.android.package-archive");
-                            install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            startActivity(install);
+                            if (promptedDownloadId != downloadId) {
+                                promptedDownloadId = downloadId;
+                                showInstallReadyDialog(apkUri);
+                            }
                         }
                     });
                 } catch (final Exception e) {
@@ -832,6 +838,89 @@ public class MainActivity extends Activity {
                 }
             }
         }).start();
+    }
+
+    private File updateFile() {
+        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        return dir == null ? null : new File(dir, "KukangBrowser-update.apk");
+    }
+
+    private void showInstallReadyDialog(final Uri apkUri) {
+        File file = updateFile();
+        String path = file == null ? "folder Download aplikasi" : file.getAbsolutePath();
+        new AlertDialog.Builder(this)
+                .setTitle("Update siap diinstall")
+                .setMessage("File update sudah terunduh dan terverifikasi.\n\nLokasi: " + path)
+                .setPositiveButton("Install sekarang", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        installApk(apkUri);
+                    }
+                })
+                .setNegativeButton("Nanti", null)
+                .show();
+    }
+
+    private void installApk(Uri apkUri) {
+        try {
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(install);
+        } catch (Exception e) {
+            toast("Tidak bisa membuka installer: " + e.getMessage());
+            openAndroidDownloads();
+        }
+    }
+
+    private void openAndroidDownloads() {
+        try {
+            startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
+        } catch (Exception e) {
+            toast("Download Manager Android tidak tersedia");
+        }
+    }
+
+    private void showDownloadManager() {
+        File file = updateFile();
+        boolean exists = file != null && file.exists();
+        String message = exists
+                ? "File update ditemukan (" + Math.max(1, file.length() / 1024) + " KB).\n\nLokasi: " + file.getAbsolutePath()
+                : "Belum ada file update terunduh. Gunakan Cek update sekarang untuk mengunduh versi baru.";
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle("Download / install update")
+                .setMessage(message)
+                .setNeutralButton("Download Manager Android", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        openAndroidDownloads();
+                    }
+                })
+                .setNegativeButton("Tutup", null);
+        if (exists && pendingDownloadId >= 0) {
+            builder.setPositiveButton("Install update", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    promptedDownloadId = -1;
+                    finishUpdateDownload(pendingDownloadId);
+                }
+            });
+        }
+        builder.show();
+    }
+
+    private void checkPendingDownload() {
+        if (pendingDownloadId < 0) return;
+        try {
+            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            Cursor cursor = dm.query(new DownloadManager.Query().setFilterById(pendingDownloadId));
+            int status = -1;
+            if (cursor != null && cursor.moveToFirst()) {
+                status = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS));
+            }
+            if (cursor != null) cursor.close();
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                finishUpdateDownload(pendingDownloadId);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private void updateStatus(String text) {
@@ -938,6 +1027,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        checkPendingDownload();
     }
 
     @Override
