@@ -11,7 +11,7 @@ BT="$TOOLS/android-sdk/build-tools/34.0.0"
 ANDROID_JAR="$TOOLS/android-sdk/platforms/android-34/android.jar"
 BUILD="$ROOT/build"
 DIST="$ROOT/dist"
-APK="$DIST/KukangBrowser-B860H-v0.12-tester.apk"
+APK="$DIST/KukangBrowser-B860H-v0.13-tester.apk"
 rm -rf "$BUILD"
 mkdir -p "$BUILD/classes" "$BUILD/dex" "$BUILD/res" "$DIST"
 
@@ -19,11 +19,11 @@ mkdir -p "$BUILD/classes" "$BUILD/dex" "$BUILD/res" "$DIST"
 
 "$BT/aapt2" compile --dir "$ROOT/res" -o "$BUILD/res.zip"
 "$BT/aapt2" link -I "$ANDROID_JAR" --manifest "$ROOT/AndroidManifest.xml" \
-  --min-sdk-version 23 --target-sdk-version 28 --version-code 12 --version-name 0.12-tester \
+  --min-sdk-version 23 --target-sdk-version 28 --version-code 13 --version-name 0.13-tester \
   -o "$BUILD/unsigned.apk" "$BUILD/res.zip"
 
 "$JAVAC" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$BUILD/classes" \
-  "$ROOT/src/id/kukang/browser/MainActivity.java"
+  "$ROOT/src/id/kukang/browser/MainActivity.java" "$ROOT/src/id/kukang/browser/UpdateFileProvider.java"
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 23 --output "$BUILD/dex" \
   $(find "$BUILD/classes" -name '*.class' | sort)
 

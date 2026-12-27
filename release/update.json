@@ -1,7 +1,7 @@
 {
-  "versionCode": 12,
-  "versionName": "0.12",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.12-tester.apk",
-  "sha256": "0ebd4e1d4c8cf58de52e2d1229bc0b07d0b63aa7ee73e2636430181d5ede8d8b",
-  "notes": "Homepage baru ala mockup: hero ruang film, Tonton sekarang, Badak Jawa Launcher, chip kategori, pencarian Google/YouTube"
+  "versionCode": 13,
+  "versionName": "0.13",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.13-tester.apk",
+  "sha256": "5a487f22f80e5b56bf2365f1a50cb213bf50542785a3d440ff025a7c36423b77",
+  "notes": "Perbaikan updater: unduhan dikelola aplikasi sendiri dengan persen, file selalu di lokasi yang sama, dialog install"
 }

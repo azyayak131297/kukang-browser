@@ -64,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 12;
-    private static final String CURRENT_VERSION_NAME = "0.12";
+    private static final int CURRENT_VERSION_CODE = 13;
+    private static final String CURRENT_VERSION_NAME = "0.13";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -853,7 +853,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.12");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.13");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
@@ -910,85 +910,97 @@ public class MainActivity extends Activity {
         updateStatus("Update tersedia: " + versionName);
     }
 
-    private void downloadUpdate(String apkUrl, String sha256) {
-        try {
-            pendingSha256 = sha256 == null ? "" : sha256.trim().toLowerCase(Locale.US);
-            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(apkUrl));
-            request.setTitle("Update Kukang Browser");
-            request.setDescription("Mengunduh versi terbaru…");
-            request.setMimeType("application/vnd.android.package-archive");
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS,
-                    "KukangBrowser-update.apk");
-            if (updateReceiver == null) {
-                updateReceiver = new BroadcastReceiver() {
-                    public void onReceive(Context context, Intent intent) {
-                        long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
-                        if (id == pendingDownloadId) finishUpdateDownload(id);
-                    }
-                };
-                registerReceiver(updateReceiver,
-                        new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
-            }
-            pendingDownloadId = dm.enqueue(request);
-            promptedDownloadId = -1;
-            prefs.edit().putLong("pending_download_id", pendingDownloadId)
-                    .putString("pending_sha256", pendingSha256).apply();
-            toast("Update mulai diunduh");
-            updateStatus("Mengunduh update…");
-        } catch (Exception e) {
-            toast("Gagal download update: " + e.getMessage());
-        }
-    }
-
-    private void finishUpdateDownload(final long downloadId) {
+    private void downloadUpdate(final String apkUrl, String sha256) {
+        pendingSha256 = sha256 == null ? "" : sha256.trim().toLowerCase(Locale.US);
+        prefs.edit().putString("pending_sha256", pendingSha256).apply();
+        toast("Update mulai diunduh");
+        updateStatus("Mengunduh update\u2026 0%");
         new Thread(new Runnable() {
             public void run() {
                 try {
-                    DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-                    Cursor cursor = dm.query(new DownloadManager.Query().setFilterById(downloadId));
-                    int status = -1;
-                    if (cursor != null && cursor.moveToFirst()) {
-                        status = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS));
-                    }
-                    if (cursor != null) cursor.close();
-                    if (status != DownloadManager.STATUS_SUCCESSFUL) {
-                        throw new Exception("download tidak berhasil");
-                    }
-                    if (pendingSha256.length() == 64) {
-                        InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(dm.openDownloadedFile(downloadId));
-                        MessageDigest digest = MessageDigest.getInstance("SHA-256");
-                        byte[] buffer = new byte[8192];
-                        int read;
-                        while ((read = in.read(buffer)) > 0) digest.update(buffer, 0, read);
-                        in.close();
-                        StringBuilder hex = new StringBuilder();
-                        for (byte b : digest.digest()) hex.append(String.format("%02x", b));
-                        if (!pendingSha256.equals(hex.toString())) {
-                            throw new Exception("SHA256 tidak cocok, update dibatalkan");
+                    File target = updateFile();
+                    if (target == null) throw new Exception("folder Download tidak tersedia");
+                    File parent = target.getParentFile();
+                    if (parent != null && !parent.exists()) parent.mkdirs();
+                    File temp = new File(parent, "KukangBrowser-update.apk.part");
+                    if (temp.exists()) temp.delete();
+
+                    HttpURLConnection conn = (HttpURLConnection) new URL(apkUrl).openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(30000);
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/" + CURRENT_VERSION_NAME);
+                    int code = conn.getResponseCode();
+                    if (code != 200) throw new Exception("HTTP " + code);
+                    int total = conn.getContentLength();
+                    InputStream in = conn.getInputStream();
+                    java.io.FileOutputStream out = new java.io.FileOutputStream(temp);
+                    MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                    byte[] buffer = new byte[16384];
+                    long done = 0;
+                    int read;
+                    int lastPercent = -1;
+                    while ((read = in.read(buffer)) > 0) {
+                        out.write(buffer, 0, read);
+                        digest.update(buffer, 0, read);
+                        done += read;
+                        if (total > 0) {
+                            final int percent = (int) (done * 100 / total);
+                            if (percent != lastPercent) {
+                                lastPercent = percent;
+                                runOnUiThread(new Runnable() {
+                                    public void run() {
+                                        updateStatus("Mengunduh update\u2026 " + percent + "%");
+                                    }
+                                });
+                            }
                         }
                     }
-                    final Uri apkUri = dm.getUriForDownloadedFile(downloadId);
+                    out.flush();
+                    out.close();
+                    in.close();
+                    conn.disconnect();
+
+                    StringBuilder hex = new StringBuilder();
+                    for (byte b : digest.digest()) hex.append(String.format("%02x", b));
+                    if (pendingSha256.length() == 64 && !pendingSha256.equals(hex.toString())) {
+                        temp.delete();
+                        throw new Exception("SHA256 tidak cocok, update dibatalkan");
+                    }
+                    if (target.exists()) target.delete();
+                    if (!temp.renameTo(target)) throw new Exception("gagal menyimpan file update");
+                    pendingDownloadId = 1;
+                    prefs.edit().putLong("pending_download_id", pendingDownloadId).apply();
                     runOnUiThread(new Runnable() {
                         public void run() {
                             updateStatus("Update siap diinstall");
-                            if (promptedDownloadId != downloadId) {
-                                promptedDownloadId = downloadId;
-                                showInstallReadyDialog(apkUri);
-                            }
+                            showInstallReadyDialog(updateContentUri());
                         }
                     });
                 } catch (final Exception e) {
                     runOnUiThread(new Runnable() {
                         public void run() {
                             toast("Update gagal: " + e.getMessage());
-                            updateStatus("Update gagal");
+                            updateStatus("Update gagal: " + e.getMessage());
                         }
                     });
                 }
             }
         }).start();
+    }
+
+    private Uri updateContentUri() {
+        return Uri.parse("content://id.kukang.browser.updatefile/KukangBrowser-update.apk");
+    }
+
+    private void finishUpdateDownload(long downloadId) {
+        File file = updateFile();
+        if (file != null && file.exists() && file.length() > 0) {
+            showInstallReadyDialog(updateContentUri());
+        } else {
+            toast("File update belum ada, unduh dulu lewat Cek update");
+            updateStatus("File update belum ada");
+        }
     }
 
     private File updateFile() {
@@ -1046,7 +1058,7 @@ public class MainActivity extends Activity {
                     }
                 })
                 .setNegativeButton("Tutup", null);
-        if (exists && pendingDownloadId >= 0) {
+        if (exists) {
             builder.setPositiveButton("Install update", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface dialog, int which) {
                     promptedDownloadId = -1;
@@ -1058,20 +1070,7 @@ public class MainActivity extends Activity {
     }
 
     private void checkPendingDownload() {
-        if (pendingDownloadId < 0) return;
-        try {
-            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-            Cursor cursor = dm.query(new DownloadManager.Query().setFilterById(pendingDownloadId));
-            int status = -1;
-            if (cursor != null && cursor.moveToFirst()) {
-                status = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS));
-            }
-            if (cursor != null) cursor.close();
-            if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                finishUpdateDownload(pendingDownloadId);
-            }
-        } catch (Exception ignored) {
-        }
+        // File update dicek lewat menu Download / install update.
     }
 
     private void updateStatus(String text) {
