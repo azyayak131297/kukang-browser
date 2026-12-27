@@ -1,7 +1,7 @@
 {
-  "versionCode": 23,
-  "versionName": "0.23",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.23-tester.apk",
-  "sha256": "567994179efd271046bf8f9c9b0f86e3e48af3146aff5823bb4d60f114335e46",
-  "notes": "Player minimal: tanpa injeksi script, tanpa izin DRM paksa, hardware acceleration kembali"
+  "versionCode": 24,
+  "versionName": "0.24",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.24-tester.apk",
+  "sha256": "10626f2179b911bd2692dd4157ffb36d27011c098e34b0560c19bcc63b3f15cb",
+  "notes": "Target Android modern + pencatat crash"
 }
