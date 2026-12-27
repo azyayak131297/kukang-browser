@@ -64,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 16;
-    private static final String CURRENT_VERSION_NAME = "0.16";
+    private static final int CURRENT_VERSION_CODE = 17;
+    private static final String CURRENT_VERSION_NAME = "0.17";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -620,6 +620,14 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                updateStatus("Mesin web crash, kembali ke launcher");
+                toast("Streaming crash, kembali ke launcher Badak Jawa");
+                showHome();
+                return true;
+            }
+
+            @Override
             public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
                 handler.cancel();
                 toast("Sertifikat situs tidak valid, halaman dibatalkan");
@@ -788,6 +796,7 @@ public class MainActivity extends Activity {
                 "Hapus cache & cookie",
                 "Cek update sekarang (versi " + CURRENT_VERSION_NAME + ")",
                 "Download / install update",
+                "Folder download update (custom)",
                 "Update otomatis: " + (prefs.getBoolean("auto_update", true) ? "ON" : "OFF"),
                 "Beranda",
                 "Tentang / batas Android 6"
@@ -826,10 +835,12 @@ public class MainActivity extends Activity {
                         } else if (which == 5) {
                             showDownloadManager();
                         } else if (which == 6) {
+                            showFolderOptions();
+                        } else if (which == 7) {
                             boolean next = !prefs.getBoolean("auto_update", true);
                             prefs.edit().putBoolean("auto_update", next).apply();
                             toast("Update otomatis " + (next ? "ON" : "OFF"));
-                        } else if (which == 7) {
+                        } else if (which == 8) {
                             showHome();
                         } else {
                             new AlertDialog.Builder(MainActivity.this)
@@ -854,7 +865,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.16");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.17");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
@@ -1013,8 +1024,66 @@ public class MainActivity extends Activity {
     }
 
     private File updateFile() {
-        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        String loc = prefs.getString("download_location", "download");
+        File dir;
+        if ("app".equals(loc)) {
+            dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        } else if ("documents".equals(loc)) {
+            dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+        } else {
+            dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        }
         return dir == null ? null : new File(dir, "KukangBrowser-update.apk");
+    }
+
+    private void showFolderOptions() {
+        final String[] labels = new String[]{
+                "Download umum (Download/)",
+                "Dokumen (Documents/)",
+                "Folder aplikasi (Android/data/...)",
+                "Pindah file lama ke Download umum"
+        };
+        new AlertDialog.Builder(this)
+                .setTitle("Folder download update")
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (which == 3) {
+                            moveOldUpdateToDownload();
+                            return;
+                        }
+                        String value = which == 0 ? "download" : (which == 1 ? "documents" : "app");
+                        prefs.edit().putString("download_location", value).apply();
+                        toast("Folder update: " + labels[which]);
+                        showDownloadManager();
+                    }
+                })
+                .show();
+    }
+
+    private void moveOldUpdateToDownload() {
+        try {
+            File from = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
+                    "KukangBrowser-update.apk");
+            File toDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            if (!toDir.exists()) toDir.mkdirs();
+            File to = new File(toDir, "KukangBrowser-update.apk");
+            if (!from.exists()) {
+                toast("File lama tidak ditemukan");
+                return;
+            }
+            java.io.FileInputStream in = new java.io.FileInputStream(from);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(to);
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            in.close();
+            out.close();
+            prefs.edit().putString("download_location", "download").apply();
+            toast("File dipindah ke Download/KukangBrowser-update.apk");
+            showDownloadManager();
+        } catch (Exception e) {
+            toast("Gagal memindah: " + e.getMessage());
+        }
     }
 
     private void showInstallReadyDialog(final Uri apkUri) {
