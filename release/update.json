@@ -1,7 +1,7 @@
 {
-  "versionCode": 22,
-  "versionName": "0.22",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.22-tester.apk",
-  "sha256": "42443820aef141ac6252c909338a99b152c6410b9cfa02e0b2c404ab1974157c",
-  "notes": "Player aman: video inline tanpa fullscreen paksa, hardware acceleration mati, largeHeap"
+  "versionCode": 23,
+  "versionName": "0.23",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.23-tester.apk",
+  "sha256": "567994179efd271046bf8f9c9b0f86e3e48af3146aff5823bb4d60f114335e46",
+  "notes": "Player minimal: tanpa injeksi script, tanpa izin DRM paksa, hardware acceleration kembali"
 }
