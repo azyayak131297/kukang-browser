@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "0.7",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.7-tester.apk",
-  "sha256": "5932c8f007b4d1403b15d22bf8d164750b1c9921237b7353ed532d5398b2afc7",
-  "notes": "Kursor hanya muncul saat D-pad remote dipakai, hilang saat disentuh dan otomatis sesudah 4 detik"
+  "versionCode": 8,
+  "versionName": "0.8",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.8-tester.apk",
+  "sha256": "5ccf158fa8d412abe8dd241337e212a3febd43b1e3ccfedb7c5700f702e111f6",
+  "notes": "Nomor versi tampil di menu, Tentang, dan notifikasi cek update"
 }

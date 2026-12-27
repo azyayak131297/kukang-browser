@@ -63,7 +63,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 7;
+    private static final int CURRENT_VERSION_CODE = 8;
+    private static final String CURRENT_VERSION_NAME = "0.8";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -631,13 +632,13 @@ public class MainActivity extends Activity {
                 "Mode: " + (desktopUa ? "Desktop" : "TV"),
                 "Kursor remote: " + (cursorMode ? "ON" : "OFF"),
                 "Hapus cache & cookie",
-                "Cek update sekarang",
+                "Cek update sekarang (versi " + CURRENT_VERSION_NAME + ")",
                 "Update otomatis: " + (prefs.getBoolean("auto_update", true) ? "ON" : "OFF"),
                 "Beranda",
                 "Tentang / batas Android 6"
         };
         new AlertDialog.Builder(this)
-                .setTitle("Kukang Browser")
+                .setTitle("Kukang Browser v" + CURRENT_VERSION_NAME)
                 .setItems(items, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
                         if (which == 0) {
@@ -674,8 +675,8 @@ public class MainActivity extends Activity {
                             showHome();
                         } else {
                             new AlertDialog.Builder(MainActivity.this)
-                                    .setTitle("Batas jujur")
-                                    .setMessage("UI dan AdBlock native, mesin web memakai WebView bawaan Android 6. " +
+                                    .setTitle("Kukang Browser v" + CURRENT_VERSION_NAME)
+                                    .setMessage("Versi " + CURRENT_VERSION_NAME + " (kode " + CURRENT_VERSION_CODE + "). UI dan AdBlock native, mesin web memakai WebView bawaan Android 6. " +
                                             "Situs modern tertentu bisa putih/error. Iklan di dalam video YouTube tidak bisa diblokir browser biasa.")
                                     .setPositiveButton("OK", null)
                                     .show();
@@ -695,7 +696,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.7");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.8");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
@@ -715,8 +716,8 @@ public class MainActivity extends Activity {
                             if (versionCode > CURRENT_VERSION_CODE && apkUrl.length() > 0) {
                                 showUpdateDialog(versionName, apkUrl, sha256, notes);
                             } else if (manual) {
-                                toast("Sudah versi terbaru");
-                                updateStatus("Update: versi terbaru");
+                                toast("Sudah versi terbaru: v" + CURRENT_VERSION_NAME);
+                                updateStatus("Update: v" + CURRENT_VERSION_NAME + " terbaru");
                             }
                         }
                     });
@@ -736,7 +737,7 @@ public class MainActivity extends Activity {
 
     private void showUpdateDialog(String versionName, final String apkUrl,
                                   final String sha256, String notes) {
-        String message = "Versi baru " + versionName + " tersedia.";
+        String message = "Versi baru " + versionName + " tersedia. Versi terinstall: " + CURRENT_VERSION_NAME + ".";
         if (notes != null && notes.length() > 0) message += "\n\n" + notes;
         message += "\n\nDownload sekarang? Sesudah selesai, Android akan meminta izin install.";
         new AlertDialog.Builder(this)
