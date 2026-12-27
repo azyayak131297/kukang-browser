@@ -18,7 +18,7 @@ public class UpdateFileProvider extends ContentProvider {
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
-        File dir = getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
         File file = new File(dir, "KukangBrowser-update.apk");
         if (!file.exists()) throw new FileNotFoundException("File update tidak ada");
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);

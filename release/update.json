@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "0.14",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.14-tester.apk",
-  "sha256": "720fda276d395793c3e3660289e9635a447f06a6407b0fdad4cc2f473c3b304e",
-  "notes": "Homepage diganti Badak Jawa: badge, judul, tombol Buka Launcher, kartu pertama launcher, teks tidak terpotong"
+  "versionCode": 15,
+  "versionName": "0.15",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.15-tester.apk",
+  "sha256": "22da5152de7d57f3ef8fcf170618057fb9cd7cdc5e173172bea5ac7ff23947f8",
+  "notes": "File update sekarang disimpan di folder Download umum: Download/KukangBrowser-update.apk"
 }
