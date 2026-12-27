@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "0.9",
-  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.9-tester.apk",
-  "sha256": "51a2330969f094d6599d7a5f1adc8869ecbf6e3ef02bb72a4e11ce18f8b7a77c",
-  "notes": "Menu Download/install update, dialog install sesudah unduhan selesai, lokasi file ditampilkan"
+  "versionCode": 10,
+  "versionName": "0.10",
+  "apkUrl": "https://github.com/azyayak131297/kukang-browser/releases/latest/download/KukangBrowser-B860H-v0.10-tester.apk",
+  "sha256": "375b103050ec83fa861e44e7bcc936c709acc2a391ad482c31fc2b6092ad0961",
+  "notes": "Mode Android baru: layout situs mengikuti layar Android, pilihan Mode TV/Desktop/Android"
 }

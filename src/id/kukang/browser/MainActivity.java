@@ -63,12 +63,16 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 9;
-    private static final String CURRENT_VERSION_NAME = "0.9";
+    private static final int CURRENT_VERSION_CODE = 10;
+    private static final String CURRENT_VERSION_NAME = "0.10";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
     private static final String UA_DESKTOP = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/106.0.0.0 Safari/537.36";
+    private static final String UA_ANDROID = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
+    private static final int MODE_TV = 0;
+    private static final int MODE_DESKTOP = 1;
+    private static final int MODE_ANDROID = 2;
     private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
             "doubleclick.net", "googlesyndication.com", "googleadservices.com", "adservice.google.com",
             "pagead2.googlesyndication.com", "ads.youtube.com", "ad.doubleclick.net", "stats.g.doubleclick.net",
@@ -105,7 +109,7 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback customCallback;
     private SharedPreferences prefs;
     private boolean adBlock = true;
-    private boolean desktopUa = false;
+    private int browserMode = MODE_TV;
     private boolean cursorMode = true;
     private int blocked = 0;
     private float cursorX = 480f;
@@ -161,7 +165,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = getSharedPreferences("kukang_browser", MODE_PRIVATE);
         adBlock = prefs.getBoolean("adblock", true);
-        desktopUa = prefs.getBoolean("desktop_ua", false);
+        browserMode = prefs.getInt("browser_mode", prefs.getBoolean("desktop_ua", false) ? MODE_DESKTOP : MODE_TV);
         cursorMode = prefs.getBoolean("cursor", true);
         pendingDownloadId = prefs.getLong("pending_download_id", -1);
         pendingSha256 = prefs.getString("pending_sha256", "");
@@ -424,6 +428,20 @@ public class MainActivity extends Activity {
         });
     }
 
+    private String modeName() {
+        return browserMode == MODE_ANDROID ? "Android" : browserMode == MODE_DESKTOP ? "Desktop" : "TV";
+    }
+
+    private void applyModeSettings(WebSettings s) {
+        boolean android = browserMode == MODE_ANDROID;
+        s.setUserAgentString(android ? UA_ANDROID : browserMode == MODE_DESKTOP ? UA_DESKTOP : UA_TV);
+        // Android: layout mengikuti lebar layar perangkat (mobile responsif).
+        // TV/Desktop: viewport lebar seperti layar besar.
+        s.setUseWideViewPort(!android);
+        s.setLoadWithOverviewMode(!android);
+        s.setTextZoom(100);
+    }
+
     private void setupWebView() {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -431,8 +449,7 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setLoadsImagesAutomatically(true);
         s.setBlockNetworkImage(false);
-        s.setUseWideViewPort(true);
-        s.setLoadWithOverviewMode(true);
+        applyModeSettings(s);
         s.setSupportZoom(true);
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
@@ -440,7 +457,6 @@ public class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(desktopUa ? UA_DESKTOP : UA_TV);
         if (Build.VERSION.SDK_INT >= 21) {
             s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
             CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
@@ -632,7 +648,7 @@ public class MainActivity extends Activity {
     private void showMenu() {
         final String[] items = new String[]{
                 "AdBlock: " + (adBlock ? "ON" : "OFF"),
-                "Mode: " + (desktopUa ? "Desktop" : "TV"),
+                "Mode: " + modeName() + " (ketuk untuk ganti)",
                 "Kursor remote: " + (cursorMode ? "ON" : "OFF"),
                 "Hapus cache & cookie",
                 "Cek update sekarang (versi " + CURRENT_VERSION_NAME + ")",
@@ -651,10 +667,11 @@ public class MainActivity extends Activity {
                             toast("AdBlock " + (adBlock ? "ON" : "OFF"));
                             if (homePanel.getVisibility() != View.VISIBLE) web.reload();
                         } else if (which == 1) {
-                            desktopUa = !desktopUa;
-                            prefs.edit().putBoolean("desktop_ua", desktopUa).apply();
-                            web.getSettings().setUserAgentString(desktopUa ? UA_DESKTOP : UA_TV);
-                            toast("Mode " + (desktopUa ? "Desktop" : "TV"));
+                            browserMode = (browserMode + 1) % 3;
+                            prefs.edit().putInt("browser_mode", browserMode).apply();
+                            applyModeSettings(web.getSettings());
+                            if (browserMode == MODE_ANDROID) cursor.setVisibility(View.GONE);
+                            toast("Mode " + modeName() + (browserMode == MODE_ANDROID ? " - layout mengikuti Android" : ""));
                             if (homePanel.getVisibility() != View.VISIBLE) web.reload();
                         } else if (which == 2) {
                             cursorMode = !cursorMode;
@@ -702,7 +719,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.9");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.10");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
@@ -926,7 +943,7 @@ public class MainActivity extends Activity {
     private void updateStatus(String text) {
         if (status == null) return;
         status.setText("🛡 AdBlock " + (adBlock ? "ON" : "OFF") + " · " + blocked +
-                " diblokir · " + (desktopUa ? "Desktop" : "TV") + " · " + text);
+                " diblokir · " + modeName() + " · " + text);
     }
 
     private void toast(String text) {
