@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.kukang.browser"
-    android:versionCode="21"
-    android:versionName="0.21-tester">
+    android:versionCode="22"
+    android:versionName="0.22-tester">
 
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="28" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -17,7 +17,8 @@
         android:icon="@drawable/ic_launcher"
         android:banner="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
-        android:hardwareAccelerated="true"
+        android:hardwareAccelerated="false"
+        android:largeHeap="true"
         android:largeHeap="false"
         android:usesCleartextTraffic="true"
         android:requestLegacyExternalStorage="true">

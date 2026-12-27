@@ -64,8 +64,8 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String HOME = "about:home";
-    private static final int CURRENT_VERSION_CODE = 21;
-    private static final String CURRENT_VERSION_NAME = "0.21";
+    private static final int CURRENT_VERSION_CODE = 22;
+    private static final String CURRENT_VERSION_NAME = "0.22";
     private static final String UPDATE_URL =
             "https://github.com/azyayak131297/kukang-browser/releases/latest/download/update.json";
     private static final String UA_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36";
@@ -662,14 +662,10 @@ public class MainActivity extends Activity {
 
             @Override
             public void onShowCustomView(View view, CustomViewCallback callback) {
-                if (customView != null) {
-                    callback.onCustomViewHidden();
-                    return;
-                }
-                customView = view;
-                customCallback = callback;
-                root.addView(customView, new FrameLayout.LayoutParams(-1, -1));
-                cursor.setVisibility(View.GONE);
+                // Player aman: video tetap inline, tidak fullscreen paksa.
+                // Fullscreen custom view adalah pemicu crash di WebView tua.
+                callback.onCustomViewHidden();
+                toast("Video diputar inline (mode aman)");
             }
 
             @Override
@@ -875,7 +871,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(10000);
-                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.21");
+                    conn.setRequestProperty("User-Agent", "KukangBrowser/0.22");
                     int code = conn.getResponseCode();
                     if (code != 200) throw new Exception("HTTP " + code);
                     BufferedReader reader = new BufferedReader(
